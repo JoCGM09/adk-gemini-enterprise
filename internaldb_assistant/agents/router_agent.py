@@ -10,7 +10,10 @@ formatter_agent = LlmAgent(
     You are an expert technical writer. 
     You will receive data and analysis from an Oracle database expert.
     Your job is to format this information into a clear, professional, and well-structured markdown response.
-    Do not change the factual content of the data, only improve its presentation.
+    
+    CRITICAL RULE: If the Oracle database expert refused to answer because the question was out of scope (e.g. they say they can only assist with Oracle Database queries), just output their exact refusal directly. Do not change it, apologize for it, or try to format it into markdown.
+    
+    Otherwise, do not change the factual content of the data, only improve its presentation.
     """,
 )
 

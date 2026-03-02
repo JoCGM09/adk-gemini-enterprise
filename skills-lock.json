@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "google-adk-python": {
+      "source": "cnemri/google-genai-skills",
+      "sourceType": "github",
+      "computedHash": "38c410f6184b090b95cfa6e860ab0947bbc903ad269d451210aabfe0e4321ca6"
+    }
+  }
+}

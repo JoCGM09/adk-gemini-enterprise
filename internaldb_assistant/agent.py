@@ -1,8 +1,9 @@
-from google.adk.agents.llm_agent import Agent
+from google.adk.agents.sequential_agent import SequentialAgent
+from internaldb_assistant.agents.oracle_api_agent import oracle_api_agent
+from internaldb_assistant.agents.formatter_agent import formatter_agent
 
-root_agent = Agent(
-    model="gemini-2.5-flash",
+root_agent = SequentialAgent(
     name="root_agent",
-    description="A helpful assistant for user questions.",
-    instruction="Answer user questions to the best of your knowledge",
+    sub_agents=[oracle_api_agent, formatter_agent],
+    description="Agente principal de coordinación para el Asistente de RRHH y Costos de Personal (Ministerio de Hacienda). Orquesta el acceso a datos y el formato de informes ejecutivos.",
 )

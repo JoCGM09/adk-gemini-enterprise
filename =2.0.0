@@ -1,0 +1,5 @@
+Requirement already satisfied: oracledb in .\venv\Lib\site-packages (3.4.2)
+Requirement already satisfied: cryptography>=3.2.1 in .\venv\Lib\site-packages (from oracledb) (46.0.5)
+Requirement already satisfied: typing_extensions>=4.14.0 in .\venv\Lib\site-packages (from oracledb) (4.15.0)
+Requirement already satisfied: cffi>=2.0.0 in .\venv\Lib\site-packages (from cryptography>=3.2.1->oracledb) (2.0.0)
+Requirement already satisfied: pycparser in .\venv\Lib\site-packages (from cffi>=2.0.0->cryptography>=3.2.1->oracledb) (3.0)

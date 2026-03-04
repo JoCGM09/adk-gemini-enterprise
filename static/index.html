@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente RRHH - Ministerio de Hacienda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .chat-container {
+            height: calc(100vh - 200px);
+        }
+        .message-user {
+            background-color: #EBF8FF;
+            border-left: 4px solid #3182CE;
+        }
+        .message-agent {
+            background-color: #F7FAFC;
+            border-left: 4px solid #4A5568;
+        }
+        /* Markdown-ish styling for tables in messages */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        th, td {
+            border: 1px solid #CBD5E0;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #EDF2F7;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+
+    <!-- Header -->
+    <nav class="bg-blue-900 p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 text-white">
+                <i class="fas fa-landmark fa-2x"></i>
+                <div>
+                    <h1 class="text-xl font-bold">Ministerio de Hacienda</h1>
+                    <p class="text-xs uppercase tracking-widest opacity-75">Asistente Oracle RRHH & Personal</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="text-white text-sm font-semibold">Configuración:</span>
+                <div class="flex items-center bg-blue-800 rounded-full p-1">
+                    <button id="btnMock" class="px-4 py-1 rounded-full text-xs font-bold bg-white text-blue-900 transition-all duration-300">MOCK</button>
+                    <button id="btnReal" class="px-4 py-1 rounded-full text-xs font-bold text-white hover:bg-blue-700 transition-all duration-300">REAL DB</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-6 px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            
+            <!-- Sidebar -->
+            <div class="hidden md:block col-span-1 space-y-4">
+                <div class="bg-white p-4 rounded shadow">
+                    <h2 class="font-bold text-blue-900 border-b pb-2 mb-3">Guía de Uso</h2>
+                    <ul class="text-sm space-y-2 text-gray-700">
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Consulta empleados por área</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Analiza costos salariales</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Revisa estructura regional</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Formatos ejecutivos automáticos</li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 p-4 rounded border border-blue-200 shadow">
+                    <h3 class="font-semibold text-blue-800 mb-2">Ejemplos:</h3>
+                    <div class="space-y-2">
+                        <button onclick="setQuery('¿Cuántos empleados hay en el Departamento de Finanzas?')" class="text-xs text-left w-full p-2 bg-white rounded border hover:bg-blue-100 transition">¿Cuántos empleados hay en el Departamento de Finanzas?</button>
+                        <button onclick="setQuery('Muéstrame los empleados de Salud Pública en la región Metropolitana.')" class="text-xs text-left w-full p-2 bg-white rounded border hover:bg-blue-100 transition">Muéstrame los empleados de Salud Pública en la región Metropolitana.</button>
+                        <button onclick="setQuery('¿Cuál es el gasto total en salarios de la Dirección General de Hacienda?')" class="text-xs text-left w-full p-2 bg-white rounded border hover:bg-blue-100 transition">¿Cuál es el gasto total en salarios de la Dirección General de Hacienda?</button>
+                        <button onclick="setQuery('Dame un resumen de empleados por nivel (Director, Jefe, Analista).')" class="text-xs text-left w-full p-2 bg-white rounded border hover:bg-blue-100 transition">Dame un resumen de empleados por nivel (Director, Jefe, Analista).</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Chat Area -->
+            <div class="col-span-1 md:col-span-3">
+                <div class="bg-white rounded shadow flex flex-col">
+                    <!-- Chat History -->
+                    <div id="chatHistory" class="chat-container overflow-y-auto p-4 space-y-4 border-b">
+                        <div class="message-agent p-4 rounded shadow-sm">
+                            <p class="text-sm font-semibold text-gray-600 mb-1">Asistente Oracle RRHH</p>
+                            <div class="text-gray-800">Bienvenido al sistema de consulta de Recursos Humanos y Costos de Personal. ¿En qué puedo ayudarle hoy?</div>
+                        </div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="p-4 bg-gray-50 rounded-b">
+                        <div class="flex space-x-4">
+                            <input type="text" id="userInput" placeholder="Escriba su consulta de negocio aquí..." class="flex-grow p-3 rounded border focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" onkeypress="if(event.key === 'Enter') sendMessage()">
+                            <button onclick="sendMessage()" id="sendBtn" class="bg-blue-900 text-white px-6 py-2 rounded font-bold hover:bg-blue-800 transition shadow-md">
+                                <i class="fas fa-paper-plane mr-2"></i> Enviar
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-2 text-center uppercase tracking-widest">Powered by Oracle & Google Agent Development Kit</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.2/marked.min.js"></script>
+    <script>
+        let datasource = 'mock';
+        const userId = 'user_' + Math.random().toString(36).substring(7);
+        const sessionId = 'session_' + Math.random().toString(36).substring(7);
+
+        // UI Toggle logic
+        const btnMock = document.getElementById('btnMock');
+        const btnReal = document.getElementById('btnReal');
+
+        btnMock.onclick = () => {
+            datasource = 'mock';
+            btnMock.className = 'px-4 py-1 rounded-full text-xs font-bold bg-white text-blue-900 transition-all duration-300 shadow';
+            btnReal.className = 'px-4 py-1 rounded-full text-xs font-bold text-white hover:bg-blue-700 transition-all duration-300';
+            appendSystemMessage('Modo cambiado a: **DATA DE PRUEBA (MOCK)**');
+        };
+
+        btnReal.onclick = () => {
+            datasource = 'real';
+            btnReal.className = 'px-4 py-1 rounded-full text-xs font-bold bg-white text-blue-900 transition-all duration-300 shadow';
+            btnMock.className = 'px-4 py-1 rounded-full text-xs font-bold text-white hover:bg-blue-700 transition-all duration-300';
+            appendSystemMessage('Modo cambiado a: **BASE DE DATOS REAL (ORACLE)**');
+        };
+
+        function setQuery(q) {
+            document.getElementById('userInput').value = q;
+        }
+
+        function appendMessage(role, text) {
+            const chatHistory = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            div.className = (role === 'user' ? 'message-user' : 'message-agent') + ' p-4 rounded shadow-sm';
+            
+            const header = document.createElement('p');
+            header.className = 'text-sm font-semibold text-gray-600 mb-1';
+            header.innerText = (role === 'user' ? 'Usted' : 'Asistente Oracle RRHH');
+            
+            const content = document.createElement('div');
+            content.className = 'text-gray-800 prose max-w-none';
+            content.innerHTML = marked.parse(text);
+            
+            div.appendChild(header);
+            div.appendChild(content);
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function appendSystemMessage(text) {
+            const chatHistory = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            div.className = 'bg-yellow-50 text-yellow-800 text-xs text-center p-2 rounded italic border border-yellow-200';
+            div.innerHTML = marked.parse(text);
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            input.value = '';
+            appendMessage('user', query);
+            
+            // Add Loading Indicator
+            const chatHistory = document.getElementById('chatHistory');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loadingIndicator';
+            loadingDiv.className = 'message-agent p-4 rounded animate-pulse text-gray-400 italic text-xs';
+            loadingDiv.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> El asistente está consultando Oracle...';
+            chatHistory.appendChild(loadingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            sendBtn.classList.add('opacity-50');
+
+            try {
+                const response = await fetch('/api/v1/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        session_id: sessionId,
+                        query: query,
+                        datasource: datasource
+                    })
+                });
+
+                const data = await response.json();
+                
+                // Remove Loading Indicator
+                loadingDiv.remove();
+
+                if (data.response) {
+                    appendMessage('agent', data.response);
+                } else {
+                    appendMessage('agent', 'Error en la respuesta del servidor.');
+                }
+            } catch (error) {
+                loadingDiv.remove();
+                appendMessage('agent', 'Error de conexión con el servidor.');
+                console.error(error);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-50');
+            }
+        }
+    </script>
+</body>
+</html>

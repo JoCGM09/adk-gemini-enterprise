@@ -4,32 +4,29 @@ Asistente conversacional inteligente para la gestión de Recursos Humanos y Cost
 
 ## 🚀 Arquitecturas Disponibles
 
-Este repositorio contiene dos implementaciones del sistema, accesibles a través de sus respectivas ramas de Git:
+Este repositorio contiene tres implementaciones del sistema:
 
-### 1. Nube (GCP + Cloud SQL) - RAMA: `main` / `gcp-cloudsql`
-Implementación nativa de la nube diseñada para producción.
+### 1. Agent Engine + GCE (Postgres) - RAMA: `gcp-agent-engine-gce` (RECOMENDADA)
+Implementación empresarial avanzada con orquestación gestionada.
+- **IA**: Vertex AI Agent Engine (Reasoning Engines).
+- **Base de Datos**: PostgreSQL 15 en Google Compute Engine (VM).
+- **Acceso**: Bridge API en Cloud Run con acceso por red interna a la VM.
+
+### 2. Cloud Run + Cloud SQL (Postgres) - RAMA: `main` / `gcp-cloudsql`
+Implementación nativa de la nube diseñada para escalabilidad.
+- **IA**: Google ADK en Cloud Run.
 - **Base de Datos**: PostgreSQL 15 en Google Cloud SQL.
-- **Seguridad**: Bridge API intermedia en Cloud Run para desacoplar el SQL del agente.
-- **Orquestación**: Google ADK en Cloud Run.
-- **Secretos**: Secret Manager para claves de API.
 
-![Arquitectura Nube](arquitectura-nube.drawio.png)
-
-### 2. On-Premise (Oracle 21c + ORDS) - RAMA: `oracle-baseline`
-Implementación baseline para entornos con bases de datos Oracle tradicionales.
+### 3. On-Premise (Oracle 21c + ORDS) - RAMA: `oracle-baseline`
+Implementación baseline para entornos Oracle.
 - **Base de Datos**: Oracle 21c Express Edition.
-- **Acceso**: Oracle REST Data Services (ORDS).
-- **Mock**: Incluye un modo de simulación local completo.
-
-![Arquitectura On-Premise](arquitectura-hacienda.drawio.png)
 
 ## 📁 Estructura del Proyecto
 
-- `internaldb_assistant/`: Núcleo del asistente y definición de agentes ADK.
-- `bridge_api/`: Microservicio intermedio para la conexión segura con Cloud SQL.
-- `static/`: Interfaz web moderna (FastAPI Static Files).
-- `GCP_SETUP.md`: Guía de despliegue en Google Cloud.
-- `ORACLE_SETUP.md`: Guía de configuración para Oracle 21c.
+- `internaldb_assistant/`: Núcleo del asistente y agentes ADK.
+- `bridge_api/`: Microservicio intermedio para conexión segura con DB.
+- `deploy_agent_engine.py`: Script de despliegue para Vertex AI.
+
 
 ## 🛠️ Cómo Iniciar (Local)
 

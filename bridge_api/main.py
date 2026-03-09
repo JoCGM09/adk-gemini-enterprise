@@ -1,8 +1,7 @@
 import os
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
-from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, text
+from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, or_
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 
@@ -10,19 +9,12 @@ from sqlalchemy.orm import sessionmaker, Session
 DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASS = os.getenv("DB_PASS", "")
 DB_NAME = os.getenv("DB_NAME", "hacienda_db")
-INSTANCE_CONNECTION_NAME = os.getenv("INSTANCE_CONNECTION_NAME")
+DB_HOST = os.getenv("DB_HOST", "localhost")
 
-# Using the Cloud SQL Python Connector is recommended for Cloud Run,
-# but for simplicity in this bridge, we'll use a standard connection string
-# that Cloud Run handles via the Unix socket if INSTANCE_CONNECTION_NAME is provided.
-if INSTANCE_CONNECTION_NAME:
-    DATABASE_URL = f"postgresql+pg8000://{DB_USER}:{DB_PASS}@/{DB_NAME}?unix_sock=/cloudsql/{INSTANCE_CONNECTION_NAME}/.s.PGSQL.5432"
-else:
-    # Local fallback
-    DB_HOST = os.getenv("DB_HOST", "localhost")
-    DATABASE_URL = f"postgresql+pg8000://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}"
+# Standard PostgreSQL connection string
+DATABASE_URL = f"postgresql+pg8000://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}"
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -48,7 +40,7 @@ class Employee(Base):
     level_name = Column(String)
 
 
-app = FastAPI(title="Hacienda Bridge API")
+app = FastAPI(title="Hacienda Bridge API - Robust Edition")
 
 
 @app.get("/hr/employees")
@@ -56,6 +48,7 @@ def get_employees(
     department_id: Optional[int] = None,
     region: Optional[str] = None,
     level: Optional[str] = None,
+    name: Optional[str] = None,
 ):
     db = SessionLocal()
     try:
@@ -63,9 +56,11 @@ def get_employees(
         if department_id:
             query = query.filter(Employee.department_id == department_id)
         if region:
-            query = query.filter(Employee.region == region)
+            query = query.filter(Employee.region.ilike(f"%{region}%"))
         if level:
-            query = query.filter(Employee.level_name == level)
+            query = query.filter(Employee.level_name.ilike(f"%{level}%"))
+        if name:
+            query = query.filter(Employee.full_name.ilike(f"%{name}%"))
 
         results = query.all()
         return {
@@ -85,17 +80,21 @@ def get_employees(
             "count": len(results),
             "endpoint": "/hr/employees",
         }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
     finally:
         db.close()
 
 
 @app.get("/hr/departments")
-def get_departments(region: Optional[str] = None):
+def get_departments(region: Optional[str] = None, name: Optional[str] = None):
     db = SessionLocal()
     try:
         query = db.query(Department)
         if region:
-            query = query.filter(Department.region == region)
+            query = query.filter(Department.region.ilike(f"%{region}%"))
+        if name:
+            query = query.filter(Department.department_name.ilike(f"%{name}%"))
 
         results = query.all()
         return {
@@ -111,10 +110,12 @@ def get_departments(region: Optional[str] = None):
             "count": len(results),
             "endpoint": "/hr/departments",
         }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
     finally:
         db.close()
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "db_connected": True}

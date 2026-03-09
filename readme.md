@@ -1,54 +1,44 @@
-# Hacienda Oracle/Postgres Assistant (Google ADK)
+# Asistente de Hacienda - Gemini Enterprise Edition (Google ADK)
 
-Asistente conversacional inteligente para la gestión de Recursos Humanos y Costos de Personal del Ministerio de Hacienda. Impulsado por **Google Agent Development Kit (ADK)** y modelos **Gemini**.
+Asistente conversacional inteligente diseñado para la gestión de Recursos Humanos y Costos de Personal del Ministerio de Hacienda. Esta versión está optimizada para **Gemini Enterprise** utilizando **Vertex AI Agent Engine (Reasoning Engines)** y una base de datos **PostgreSQL** alojada en **Google Compute Engine (GCE)**.
 
-## 🚀 Arquitecturas Disponibles
+## 🏗️ Arquitectura de Solución
 
-Este repositorio contiene tres implementaciones del sistema:
+La arquitectura sigue los más altos estándares de seguridad y escalabilidad empresarial en Google Cloud:
 
-### 1. Agent Engine + GCE (Postgres) - RAMA: `gcp-agent-engine-gce` (RECOMENDADA)
-Implementación empresarial avanzada con orquestación gestionada.
-- **IA**: Vertex AI Agent Engine (Reasoning Engines).
-- **Base de Datos**: PostgreSQL 15 en Google Compute Engine (VM).
-- **Acceso**: Bridge API en Cloud Run con acceso por red interna a la VM.
+1.  **Vertex AI Agent Engine**: Orquestación gestionada de agentes de IA (Google ADK). Permite el despliegue de razonamiento complejo con escalabilidad automática.
+2.  **Bridge API (Cloud Run)**: Microservicio intermedio que desacopla la lógica de la IA de la base de datos, actuando como una puerta de enlace segura (REST).
+3.  **Hacienda DB (Compute Engine)**: Servidor de base de datos PostgreSQL 15 dedicado, configurado para albergar los datos de personal de forma persistente y segura.
 
-### 2. Cloud Run + Cloud SQL (Postgres) - RAMA: `main` / `gcp-cloudsql`
-Implementación nativa de la nube diseñada para escalabilidad.
-- **IA**: Google ADK en Cloud Run.
-- **Base de Datos**: PostgreSQL 15 en Google Cloud SQL.
+## 📁 Estructura del Repositorio
 
-### 3. On-Premise (Oracle 21c + ORDS) - RAMA: `oracle-baseline`
-Implementación baseline para entornos Oracle.
-- **Base de Datos**: Oracle 21c Express Edition.
+-   `internaldb_assistant/`: Núcleo del asistente, definición de agentes ADK y herramientas.
+-   `bridge_api/`: Microservicio intermedio para la conexión segura con la base de datos.
+-   `deploy_agent_engine.py`: Script de automatización para el despliegue en Vertex AI.
+-   `setup_lab.sh`: Script maestro de automatización (VM + DB + API + Agent).
+-   `LAB_GUIDE.md`: Guía detallada paso a paso para replicar el entorno.
 
-## 📁 Estructura del Proyecto
+## 🚀 Despliegue Rápido (GCP)
 
-- `internaldb_assistant/`: Núcleo del asistente y agentes ADK.
-- `bridge_api/`: Microservicio intermedio para conexión segura con DB.
-- `deploy_agent_engine.py`: Script de despliegue para Vertex AI.
+Para desplegar todo el ecosistema (VM, DB, API y Agente) de forma automática:
 
+1.  **Configura tu proyecto**:
+    ```bash
+    gcloud config set project [TU_PROJECT_ID]
+    ```
+2.  **Ejecuta el script de automatización**:
+    ```bash
+    chmod +x setup_lab.sh
+    ./setup_lab.sh
+    ```
 
-## 🛠️ Cómo Iniciar (Local)
+## 🧠 Casos de Uso del Negocio
 
-1. **Instalar dependencias**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. **Configurar variables**:
-   Crea un archivo `.env` basado en los ejemplos de las guías correspondientes.
-
-3. **Ejecutar**:
-   ```bash
-   python -m uvicorn main:app --reload
-   ```
-
-## 🧠 Capacidades del Asistente
-
-El asistente puede resolver consultas complejas como:
-- "¿Cuántos empleados activos hay por dirección general?"
-- "Muéstrame un desglose de costos salariales por región."
-- "Genera un reporte de empleados nivel 'Director' en la zona Metropolitana."
+El asistente está entrenado para responder consultas analíticas sobre el personal:
+-   **Análisis Salarial**: "¿Cuál es el salario promedio en el departamento de Finanzas?"
+-   **Control de Dotación**: "¿Cuántos empleados activos tenemos registrados?"
+-   **Distribución Regional**: "Dame un listado de empleados en la región Norte."
+-   **Reportes Ejecutivos**: "Genera un reporte de directores del Ministerio."
 
 ---
-*Desarrollado para el Ministerio de Hacienda utilizando Google Agent Development Kit.*
+*Desarrollado con Google Agent Development Kit para el Ministerio de Hacienda.*
